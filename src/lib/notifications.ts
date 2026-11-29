@@ -2,6 +2,17 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 const CHANNEL_ID = 'gratitude-reminder';
+const NUDGE_INTERVAL_MIN = 15;
+const MAX_NUDGES = 6; // covers 1h15m of gentle nudging past the chosen time
+
+const NUDGES = [
+  { title: 'What are you grateful for today?', body: 'Take a minute before bed to write it down.' },
+  { title: 'Still there?', body: "Today's gratitude is waiting for you, whenever you're ready." },
+  { title: 'A quick moment of gratitude', body: 'Even one line counts. What made today good?' },
+  { title: 'Before you sleep...', body: "Jot down something you're grateful for today." },
+  { title: 'Gentle reminder', body: 'Your gratitude for today is still empty.' },
+  { title: 'Last nudge for today', body: "No pressure — just a minute, whenever you're free." },
+];
 
 export function configureNotificationHandler() {
   Notifications.setNotificationHandler({
@@ -30,23 +41,36 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return status === 'granted';
 }
 
-export async function scheduleDailyReminder(hour: number, minute: number): Promise<void> {
+/**
+ * Arms today's reminder nudges: one at the chosen time, then a few more
+ * every 15 minutes if it's still not done. There's no server, so this has
+ * to be (re-)armed by the app itself — it's called on app open and
+ * whenever the reminder time changes, and cleared the moment "Done" is
+ * pressed. Already-passed times for today are skipped.
+ */
+export async function armTodaysReminders(hour: number, minute: number, alreadyDoneToday: boolean): Promise<void> {
   await ensureAndroidChannel();
   await Notifications.cancelAllScheduledNotificationsAsync();
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'A couple of minutes for gratitude',
-      body: 'Write down what you\'re grateful for today.',
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.DAILY,
-      hour,
-      minute,
-      channelId: CHANNEL_ID,
-    },
-  });
+  if (alreadyDoneToday) return;
+
+  const now = Date.now();
+  for (let i = 0; i < MAX_NUDGES; i++) {
+    const fireAt = new Date();
+    fireAt.setHours(hour, minute + i * NUDGE_INTERVAL_MIN, 0, 0);
+    if (fireAt.getTime() <= now) continue;
+
+    const { title, body } = NUDGES[i % NUDGES.length];
+    await Notifications.scheduleNotificationAsync({
+      content: { title, body },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: fireAt,
+        channelId: CHANNEL_ID,
+      },
+    });
+  }
 }
 
-export async function cancelDailyReminder(): Promise<void> {
+export async function cancelTodaysReminders(): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
 }

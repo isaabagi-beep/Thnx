@@ -7,8 +7,8 @@ import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { formatTime } from '@/lib/date';
-import { requestNotificationPermission, scheduleDailyReminder } from '@/lib/notifications';
-import { AppSettings, getSettings, updateSettings } from '@/lib/storage';
+import { armTodaysReminders, requestNotificationPermission } from '@/lib/notifications';
+import { AppSettings, getSettings, isTodayComplete, updateSettings } from '@/lib/storage';
 import { spacing, useTheme } from '@/theme';
 
 export default function Settings() {
@@ -33,7 +33,10 @@ export default function Settings() {
     const next = await updateSettings({ reminderHour: hour, reminderMinute: minute });
     setSettings(next);
     const granted = await requestNotificationPermission();
-    if (granted) await scheduleDailyReminder(hour, minute);
+    if (granted) {
+      const doneToday = await isTodayComplete(next.itemCount);
+      await armTodaysReminders(hour, minute, doneToday);
+    }
   }
 
   if (!settings) return null;

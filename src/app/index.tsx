@@ -18,17 +18,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { GratitudeField } from '@/components/GratitudeField';
 import { ProgressHeatmap } from '@/components/ProgressHeatmap';
+import { QuoteScreen } from '@/components/QuoteScreen';
+import { ThnxSplash } from '@/components/ThnxSplash';
 import { useMorphTransition } from '@/hooks/useMorphTransition';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { dateKey } from '@/lib/date';
-import { AppSettings, getEntry, getFilledDates, getSettings, getStreak, saveEntry } from '@/lib/storage';
+import { armTodaysReminders, cancelTodaysReminders } from '@/lib/notifications';
+import { hasPlayedLaunchRitual, markLaunchRitualPlayed } from '@/lib/session';
+import { AppSettings, getEntry, getFilledDates, getSettings, getStreak, saveEntry, updateSettings } from '@/lib/storage';
 import { spacing, useTheme } from '@/theme';
 
 type ScreenView = 'entry' | 'complete';
+type LaunchStage = 'splash' | 'quote' | 'app';
 
 export default function Home() {
   const { colors, scheme } = useTheme();
   const router = useRouter();
+  const [launchStage, setLaunchStage] = useState<LaunchStage>(() => (hasPlayedLaunchRitual() ? 'app' : 'splash'));
   const [ready, setReady] = useState(false);
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [items, setItems] = useState<string[]>([]);
@@ -62,6 +68,13 @@ export default function Home() {
         celebratedRef.current = complete;
         setView(complete ? 'complete' : 'entry');
         setReady(true);
+
+        // Re-arm today's reminder nudges once per day, the first time the
+        // app is opened that day (there's no server to do this for us).
+        if (s.lastReminderArmDate !== today) {
+          await armTodaysReminders(s.reminderHour, s.reminderMinute, complete);
+          await updateSettings({ lastReminderArmDate: today });
+        }
       })();
       return () => {
         cancelled = true;
@@ -99,12 +112,34 @@ export default function Home() {
     if (!celebratedRef.current) {
       celebratedRef.current = true;
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      cancelTodaysReminders();
     }
     run(() => setView('complete'));
   }
 
   function editAgain() {
     run(() => setView('entry'));
+  }
+
+  if (launchStage === 'splash') {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <ThnxSplash onContinue={() => setLaunchStage('quote')} />
+      </SafeAreaView>
+    );
+  }
+
+  if (launchStage === 'quote') {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <QuoteScreen
+          onDismiss={() => {
+            markLaunchRitualPlayed();
+            setLaunchStage('app');
+          }}
+        />
+      </SafeAreaView>
+    );
   }
 
   if (!ready || !settings) {

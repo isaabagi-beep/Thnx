@@ -12,6 +12,7 @@ export interface AppSettings {
   reminderHour: number;
   reminderMinute: number;
   itemCount: 1 | 3 | 5;
+  lastReminderArmDate: string | null;
 }
 
 const KEYS = {
@@ -24,6 +25,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reminderHour: 21,
   reminderMinute: 0,
   itemCount: 3,
+  lastReminderArmDate: null,
 };
 
 export async function getSettings(): Promise<AppSettings> {
@@ -68,6 +70,11 @@ export async function getEntriesSorted(): Promise<GratitudeEntry[]> {
 export async function getFilledDates(): Promise<Set<string>> {
   const map = await getEntriesMap();
   return new Set(Object.keys(map));
+}
+
+export async function isTodayComplete(itemCount: number): Promise<boolean> {
+  const entry = await getEntry(dateKey());
+  return Boolean(entry && entry.items.length >= itemCount);
 }
 
 export async function getStreak(): Promise<number> {

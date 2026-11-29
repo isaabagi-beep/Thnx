@@ -19,7 +19,8 @@ import { MoodCheck, MoodKey } from '@/components/MoodCheck';
 import { SwipeTimePicker } from '@/components/SwipeTimePicker';
 import { useMorphTransition } from '@/hooks/useMorphTransition';
 import { formatTime } from '@/lib/date';
-import { requestNotificationPermission, scheduleDailyReminder } from '@/lib/notifications';
+import { armTodaysReminders, requestNotificationPermission } from '@/lib/notifications';
+import { markLaunchRitualPlayed } from '@/lib/session';
 import { updateSettings } from '@/lib/storage';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -131,8 +132,11 @@ export default function Onboarding() {
     await updateSettings({ onboarded: true, itemCount: ITEM_COUNT, reminderHour: hour, reminderMinute: minute });
     const granted = await requestNotificationPermission();
     if (granted) {
-      await scheduleDailyReminder(hour, minute);
+      await armTodaysReminders(hour, minute, false);
     }
+    // The opening ritual (Thnx + quote) just played as part of onboarding —
+    // skip it on this first landing on the home screen.
+    markLaunchRitualPlayed();
     router.replace('/');
   }
 
