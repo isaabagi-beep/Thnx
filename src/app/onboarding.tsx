@@ -291,8 +291,8 @@ const styles = StyleSheet.create({
     transform: [{ scaleY: 2 }],
   },
   splitPage: { flex: 1 },
-  splitTop: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
-  splitBottom: { alignItems: 'center', justifyContent: 'center', paddingTop: spacing.lg, paddingBottom: spacing.xxxl },
+  splitTop: { alignItems: 'center', paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl * 1.6 },
+  splitBottom: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   nextLink: { flexDirection: 'row', alignItems: 'center' },
   quotePage: {
     flex: 1,
