@@ -1,7 +1,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { MOOD_OPTIONS, MoodCheck, MoodKey } from '@/components/MoodCheck';
@@ -23,6 +23,25 @@ export default function Onboarding() {
     return d;
   });
   const [saving, setSaving] = useState(false);
+
+  const titleAnim = useRef(new Animated.Value(0)).current;
+  const contentAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (step !== 0) return;
+    titleAnim.setValue(0);
+    contentAnim.setValue(0);
+    Animated.stagger(180, [
+      Animated.spring(titleAnim, { toValue: 1, useNativeDriver: true, friction: 7, tension: 50 }),
+      Animated.timing(contentAnim, {
+        toValue: 1,
+        duration: 500,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   function selectMood(key: MoodKey) {
     setMood(key);
@@ -46,24 +65,42 @@ export default function Onboarding() {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.content}>
-          <Text style={[typography.largeTitle, { color: colors.textPrimary }]}>Благодарность{'\n'}каждый вечер</Text>
-          <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.md }]}>
-            Каждый день в выбранное время мы напомним тебе записать несколько вещей, за которые ты благодарен. Это
-            помогает замечать хорошее.
-          </Text>
-
-          <Text
-            style={[typography.footnote, { color: colors.textSecondary, marginTop: spacing.xxxl, marginBottom: spacing.sm }]}
+          <Animated.View
+            style={{
+              alignItems: 'center',
+              opacity: titleAnim,
+              transform: [
+                { scale: titleAnim.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) },
+              ],
+            }}
           >
-            КАК ТЫ СЕЙЧАС, В ЦЕЛОМ?
-          </Text>
-          <MoodCheck value={mood} onChange={selectMood} />
-
-          {mood === 'low' && (
-            <Text style={[typography.subhead, { color: colors.textSecondary, marginTop: spacing.sm }]}>
-              Окей. Начнём с малого — одного пункта в день. Этого достаточно, а увеличить можно будет в любой момент.
+            <Text style={[styles.wordmark, { color: colors.textPrimary }]}>Thnx</Text>
+            <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.sm, textAlign: 'center' }]}>
+              Благодарность каждый вечер
             </Text>
-          )}
+          </Animated.View>
+
+          <Animated.View
+            style={{
+              opacity: contentAnim,
+              transform: [
+                { translateY: contentAnim.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) },
+              ],
+              marginTop: spacing.xxxl,
+            }}
+          >
+            <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
+              КАК ТЫ СЕЙЧАС, В ЦЕЛОМ?
+            </Text>
+            <MoodCheck value={mood} onChange={selectMood} />
+
+            {mood === 'low' && (
+              <Text style={[typography.subhead, { color: colors.textSecondary, marginTop: spacing.sm }]}>
+                Окей. Начнём с малого — одного пункта в день. Этого достаточно, а увеличить можно будет в любой
+                момент.
+              </Text>
+            )}
+          </Animated.View>
         </View>
 
         <View style={styles.footer}>
@@ -118,7 +155,12 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { flex: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.xxl },
+  content: { flex: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl },
+  wordmark: {
+    fontSize: 48,
+    fontWeight: '800',
+    letterSpacing: -1,
+  },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
   timeRow: {
     flexDirection: 'row',
