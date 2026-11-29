@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -16,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { MoodCheck, MoodKey } from '@/components/MoodCheck';
+import { SwipeTimePicker } from '@/components/SwipeTimePicker';
 import { formatTime } from '@/lib/date';
 import { requestNotificationPermission, scheduleDailyReminder } from '@/lib/notifications';
 import { updateSettings } from '@/lib/storage';
@@ -114,6 +114,7 @@ export default function Onboarding() {
               style={{
                 alignItems: 'center',
                 opacity: titleAnim,
+                marginVertical: 60,
                 transform: [{ scale: titleAnim.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }],
               }}
             >
@@ -149,13 +150,7 @@ export default function Onboarding() {
             <Text style={[typography.title1, { color: colors.textPrimary, textAlign: 'center' }]}>
               What time should we remind you?
             </Text>
-            <DateTimePicker
-              value={time}
-              mode="time"
-              display="spinner"
-              onChange={(_, selected) => selected && setTime(selected)}
-              style={{ marginTop: spacing.lg }}
-            />
+            <SwipeTimePicker value={time} onChange={setTime} />
           </View>
         )}
 
@@ -208,9 +203,10 @@ const styles = StyleSheet.create({
   content: { flex: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl },
   centeredGroup: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   wordmark: {
-    fontSize: 80,
+    fontSize: 128,
     fontWeight: '800',
     letterSpacing: -2,
+    transform: [{ scaleY: 2 }],
   },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
   summary: {
