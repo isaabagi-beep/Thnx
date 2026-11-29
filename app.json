@@ -28,7 +28,11 @@
       "typedRoutes": true
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Приложению нужен доступ к распознаванию речи, чтобы превращать вашу речь в текст.",
+        "NSMicrophoneUsageDescription": "Приложению нужен доступ к микрофону, чтобы записывать благодарности голосом."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -37,10 +41,24 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "aa83c0a7-8026-4c69-872c-79b51ab5d3b3"
+      }
+    },
+    "owner": "dimmago-yunatsi"
   }
 }
