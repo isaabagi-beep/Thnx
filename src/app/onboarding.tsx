@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { MoodCheck, MoodKey } from '@/components/MoodCheck';
 import { SwipeTimePicker } from '@/components/SwipeTimePicker';
+import { useMorphTransition } from '@/hooks/useMorphTransition';
 import { formatTime } from '@/lib/date';
 import { requestNotificationPermission, scheduleDailyReminder } from '@/lib/notifications';
 import { updateSettings } from '@/lib/storage';
@@ -45,9 +46,7 @@ export default function Onboarding() {
   const [showMood, setShowMood] = useState(false);
   const [showTapHint, setShowTapHint] = useState(false);
 
-  // Drives the "collapse to a point, then expand from it" transition between steps.
-  // 0 = settled/visible, 1 = fully collapsed (content swaps here, behind a blur veil).
-  const morph = useRef(new Animated.Value(0)).current;
+  const { morph, run, stageStyle } = useMorphTransition();
 
   const titleAnim = useRef(new Animated.Value(0)).current;
   const contentAnim = useRef(new Animated.Value(0)).current;
@@ -88,21 +87,7 @@ export default function Onboarding() {
   }
 
   function advance(next: Step) {
-    Animated.timing(morph, {
-      toValue: 1,
-      duration: 260,
-      easing: Easing.in(Easing.cubic),
-      useNativeDriver: true,
-    }).start(() => {
-      setStep(next);
-      morph.setValue(1);
-      Animated.spring(morph, {
-        toValue: 0,
-        useNativeDriver: true,
-        friction: 9,
-        tension: 70,
-      }).start();
-    });
+    run(() => setStep(next));
   }
 
   function selectMood(key: MoodKey) {
@@ -125,18 +110,8 @@ export default function Onboarding() {
   function finishWithTransition() {
     if (saving) return;
     setSaving(true);
-    Animated.timing(morph, {
-      toValue: 1,
-      duration: 320,
-      easing: Easing.in(Easing.cubic),
-      useNativeDriver: true,
-    }).start(() => finish());
+    run(() => finish());
   }
-
-  const stageStyle = {
-    opacity: morph.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
-    transform: [{ scale: morph.interpolate({ inputRange: [0, 1], outputRange: [1, 0.05] }) }],
-  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -219,26 +194,18 @@ export default function Onboarding() {
         )}
 
         {step === 3 && (
-          <Pressable style={styles.summary} onPress={finishWithTransition}>
-            <View style={[styles.bell, { backgroundColor: colors.accentSoft }]}>
-              <Ionicons name="sparkles" size={30} color={colors.accent} />
+          <Pressable style={styles.quotePage} onPress={finishWithTransition}>
+            <View style={[styles.bell, { backgroundColor: colors.accentSoft, marginTop: spacing.xl }]}>
+              <Ionicons name="sparkles" size={28} color={colors.accent} />
             </View>
-            <Text
-              style={[
-                typography.title1,
-                { color: colors.textPrimary, textAlign: 'center', marginTop: spacing.xl },
-              ]}
-            >
-              Even your lows{'\n'}carry a hidden high.
-            </Text>
-            <Text
-              style={[
-                typography.body,
-                { color: colors.textSecondary, textAlign: 'center', marginTop: spacing.lg },
-              ]}
-            >
-              You just have to learn where to look.
-            </Text>
+            <View style={styles.quoteCenter}>
+              <Text style={[styles.quoteText, { color: colors.textPrimary }]}>
+                Even your lows carry a hidden high.
+              </Text>
+              <Text style={[styles.quoteSub, { color: colors.textSecondary }]}>
+                You just have to learn where to look.
+              </Text>
+            </View>
           </Pressable>
         )}
       </Animated.View>
@@ -277,6 +244,30 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  quotePage: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  quoteCenter: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  quoteText: {
+    fontSize: 36,
+    fontWeight: '700',
+    lineHeight: 44,
+    letterSpacing: -0.5,
+    textAlign: 'center',
+  },
+  quoteSub: {
+    fontSize: 19,
+    lineHeight: 26,
+    textAlign: 'center',
+    marginTop: spacing.lg,
   },
   bell: {
     width: 72,

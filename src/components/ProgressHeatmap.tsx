@@ -1,23 +1,36 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { addDays, dateKey } from '@/lib/date';
-import { radius, spacing, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
-const CELL = 13;
-const GAP = 4;
 const WEEKS = 7;
 
-export function ProgressHeatmap({ filledDates, streak }: { filledDates: Set<string>; streak: number }) {
+export function ProgressHeatmap({
+  filledDates,
+  streak,
+  large,
+}: {
+  filledDates: Set<string>;
+  streak: number;
+  large?: boolean;
+}) {
   const { colors, typography } = useTheme();
   const today = dateKey();
   const days = WEEKS * 7;
   const cells = Array.from({ length: days }, (_, i) => addDays(today, -(days - 1 - i)));
+  const cellSize = large ? 20 : 13;
+  const gap = large ? 7 : 4;
 
   return (
     <View style={styles.wrapper}>
-      <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.md }]}>
+      <Text
+        style={[
+          large ? typography.headline : typography.footnote,
+          { color: colors.textSecondary, marginBottom: large ? spacing.xl : spacing.md },
+        ]}
+      >
         {streak > 0 ? `${streak} day streak` : 'Your streak starts today'}
       </Text>
-      <View style={[styles.grid, { width: WEEKS * (CELL + GAP) - GAP }]}>
+      <View style={[styles.grid, { width: WEEKS * (cellSize + gap) - gap }]}>
         {cells.map((d, i) => {
           const isFuture = d > today;
           const filled = filledDates.has(d);
@@ -28,7 +41,11 @@ export function ProgressHeatmap({ filledDates, streak }: { filledDates: Set<stri
               style={[
                 styles.cell,
                 {
-                  marginRight: lastInRow ? 0 : GAP,
+                  width: cellSize,
+                  height: cellSize,
+                  borderRadius: cellSize / 4,
+                  marginRight: lastInRow ? 0 : gap,
+                  marginBottom: gap,
                   backgroundColor: isFuture ? 'transparent' : filled ? colors.accent : colors.separator,
                 },
               ]}
@@ -46,11 +63,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  cell: {
-    width: CELL,
-    height: CELL,
-    borderRadius: radius.sm / 2,
-    marginRight: GAP,
-    marginBottom: GAP,
-  },
+  cell: {},
 });

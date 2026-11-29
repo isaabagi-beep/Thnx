@@ -3,10 +3,12 @@ import { useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
 import { radius, useTheme } from '@/theme';
 
+const SUCCESS_GREEN = '#34C759';
+
 interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'plain';
+  variant?: 'primary' | 'secondary' | 'plain' | 'success';
   disabled?: boolean;
   style?: ViewStyle;
 }
@@ -19,8 +21,19 @@ export function Button({ title, onPress, variant = 'primary', disabled, style }:
   const pressOut = () => Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 20 }).start();
 
   const backgroundColor =
-    variant === 'primary' ? colors.accent : variant === 'secondary' ? colors.surfaceRaised : 'transparent';
-  const textColor = variant === 'primary' ? '#FFFFFF' : variant === 'secondary' ? colors.textPrimary : colors.accent;
+    variant === 'primary'
+      ? colors.accent
+      : variant === 'success'
+        ? SUCCESS_GREEN
+        : variant === 'secondary'
+          ? colors.surfaceRaised
+          : 'transparent';
+  const textColor =
+    variant === 'primary' || variant === 'success'
+      ? '#FFFFFF'
+      : variant === 'secondary'
+        ? colors.textPrimary
+        : colors.accent;
 
   return (
     <Animated.View style={[{ transform: [{ scale }] }, style]}>
