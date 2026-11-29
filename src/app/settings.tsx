@@ -1,8 +1,9 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { formatTime } from '@/lib/date';
@@ -12,6 +13,7 @@ import { spacing, useTheme } from '@/theme';
 
 export default function Settings() {
   const { colors, typography } = useTheme();
+  const router = useRouter();
   const [settings, setSettings] = useState<AppSettings | null>(null);
 
   useFocusEffect(
@@ -77,6 +79,18 @@ export default function Settings() {
         <Text style={[typography.caption, { color: colors.textTertiary, marginTop: spacing.lg }]}>
           Все записи хранятся только на этом устройстве.
         </Text>
+
+        {__DEV__ && (
+          <Button
+            title="Сбросить онбординг (тест)"
+            variant="plain"
+            style={{ marginTop: spacing.xxl }}
+            onPress={async () => {
+              await updateSettings({ onboarded: false });
+              router.replace('/onboarding');
+            }}
+          />
+        )}
       </View>
     </SafeAreaView>
   );
