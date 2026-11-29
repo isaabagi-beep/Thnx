@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
+import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -7,6 +8,7 @@ import {
   Easing,
   LayoutAnimation,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   UIManager,
@@ -21,7 +23,7 @@ import { requestNotificationPermission, scheduleDailyReminder } from '@/lib/noti
 import { updateSettings } from '@/lib/storage';
 import { radius, spacing, useTheme } from '@/theme';
 
-type Step = 0 | 1 | 2;
+type Step = 0 | 1 | 2 | 3;
 
 const ITEM_COUNT = 5;
 
@@ -41,6 +43,7 @@ export default function Onboarding() {
   });
   const [saving, setSaving] = useState(false);
   const [showMood, setShowMood] = useState(false);
+  const [showTapHint, setShowTapHint] = useState(false);
 
   // Drives the "collapse to a point, then expand from it" transition between steps.
   // 0 = settled/visible, 1 = fully collapsed (content swaps here, behind a blur veil).
@@ -48,27 +51,41 @@ export default function Onboarding() {
 
   const titleAnim = useRef(new Animated.Value(0)).current;
   const contentAnim = useRef(new Animated.Value(0)).current;
+  const hintAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     titleAnim.setValue(0);
     Animated.spring(titleAnim, { toValue: 1, useNativeDriver: true, friction: 7, tension: 50 }).start(() => {
-      // Let "Thnx" sit alone for a beat before it rises and the question appears.
+      // "Thnx" just sits there, frozen, until the person taps it.
       setTimeout(() => {
-        LayoutAnimation.configureNext(
-          LayoutAnimation.create(500, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity)
-        );
-        setShowMood(true);
-        contentAnim.setValue(0);
-        Animated.timing(contentAnim, {
-          toValue: 1,
-          duration: 450,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }).start();
-      }, 500);
+        setShowTapHint(true);
+        Animated.loop(
+          Animated.sequence([
+            Animated.timing(hintAnim, { toValue: 1, duration: 900, useNativeDriver: true }),
+            Animated.timing(hintAnim, { toValue: 0.3, duration: 900, useNativeDriver: true }),
+          ])
+        ).start();
+      }, 700);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function revealMood() {
+    if (showMood) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setShowTapHint(false);
+    LayoutAnimation.configureNext(
+      LayoutAnimation.create(500, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity)
+    );
+    setShowMood(true);
+    contentAnim.setValue(0);
+    Animated.timing(contentAnim, {
+      toValue: 1,
+      duration: 450,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }
 
   function advance(next: Step) {
     Animated.timing(morph, {
@@ -86,6 +103,11 @@ export default function Onboarding() {
         tension: 70,
       }).start();
     });
+  }
+
+  function selectMood(key: MoodKey) {
+    setMood(key);
+    setTimeout(() => advance(1), key === 'low' ? 1100 : 450);
   }
 
   async function finish() {
@@ -109,7 +131,7 @@ export default function Onboarding() {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <Animated.View style={[styles.content, stageStyle]}>
         {step === 0 && (
-          <View style={styles.centeredGroup}>
+          <Pressable style={styles.centeredGroup} onPress={revealMood} disabled={showMood}>
             <Animated.View
               style={{
                 alignItems: 'center',
@@ -120,6 +142,14 @@ export default function Onboarding() {
             >
               <Text style={[styles.wordmark, { color: colors.textPrimary }]}>Thnx</Text>
             </Animated.View>
+
+            {showTapHint && !showMood && (
+              <Animated.Text
+                style={[typography.footnote, { color: colors.textTertiary, opacity: hintAnim }]}
+              >
+                Tap to continue
+              </Animated.Text>
+            )}
 
             {showMood && (
               <Animated.View
@@ -133,7 +163,7 @@ export default function Onboarding() {
                 <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
                   HOW ARE YOU FEELING OVERALL?
                 </Text>
-                <MoodCheck value={mood} onChange={setMood} />
+                <MoodCheck value={mood} onChange={selectMood} />
 
                 {mood === 'low' && (
                   <Text style={[typography.subhead, { color: colors.textSecondary, marginTop: spacing.sm }]}>
@@ -142,7 +172,7 @@ export default function Onboarding() {
                 )}
               </Animated.View>
             )}
-          </View>
+          </Pressable>
         )}
 
         {step === 1 && (
@@ -176,6 +206,30 @@ export default function Onboarding() {
             </Text>
           </View>
         )}
+
+        {step === 3 && (
+          <View style={styles.summary}>
+            <View style={[styles.bell, { backgroundColor: colors.accentSoft }]}>
+              <Ionicons name="sparkles" size={30} color={colors.accent} />
+            </View>
+            <Text
+              style={[
+                typography.title1,
+                { color: colors.textPrimary, textAlign: 'center', marginTop: spacing.xl },
+              ]}
+            >
+              Even your lows{'\n'}carry a hidden high.
+            </Text>
+            <Text
+              style={[
+                typography.body,
+                { color: colors.textSecondary, textAlign: 'center', marginTop: spacing.lg },
+              ]}
+            >
+              You just have to learn where to look.
+            </Text>
+          </View>
+        )}
       </Animated.View>
 
       <Animated.View
@@ -190,9 +244,9 @@ export default function Onboarding() {
       </Animated.View>
 
       <View style={styles.footer}>
-        {step === 0 && <Button title="Next" onPress={() => advance(1)} disabled={!mood} />}
         {step === 1 && <Button title="Next" onPress={() => advance(2)} />}
-        {step === 2 && <Button title="Get started" onPress={finish} disabled={saving} />}
+        {step === 2 && <Button title="Continue" onPress={() => advance(3)} />}
+        {step === 3 && <Button title="Get started" onPress={finish} disabled={saving} />}
       </View>
     </SafeAreaView>
   );
