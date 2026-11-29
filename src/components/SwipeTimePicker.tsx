@@ -63,8 +63,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxl,
   },
   time: {
-    fontSize: 72,
+    fontSize: 92,
     fontWeight: '700',
-    letterSpacing: -1,
+    letterSpacing: -1.5,
   },
 });

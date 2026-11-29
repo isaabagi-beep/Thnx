@@ -67,6 +67,9 @@ export default function Onboarding() {
   const titleAnim = useRef(new Animated.Value(0)).current;
   const contentAnim = useRef(new Animated.Value(0)).current;
   const hintAnim = useRef(new Animated.Value(0)).current;
+  // The quote gets its own plain cross-fade, independent of the
+  // collapse/expand "morph" used everywhere else.
+  const quoteFade = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     titleAnim.setValue(0);
@@ -103,12 +106,29 @@ export default function Onboarding() {
   }
 
   function advance(next: Step) {
-    if (next === 3) {
-      // The quote gets a slower, more lingering reveal than other steps.
-      run(() => setStep(next), { collapseMs: 320, expandFriction: 16, expandTension: 20 });
-    } else {
-      run(() => setStep(next));
-    }
+    run(() => setStep(next));
+  }
+
+  function goToQuote() {
+    // Step 2 still collapses away as usual, but the quote itself doesn't pop
+    // in with the shared scale/blur effect — it just fades in, slowly, as if
+    // it was already there.
+    Animated.timing(morph, {
+      toValue: 1,
+      duration: 320,
+      easing: Easing.in(Easing.cubic),
+      useNativeDriver: true,
+    }).start(() => {
+      setStep(3);
+      morph.setValue(0);
+      quoteFade.setValue(0);
+      Animated.timing(quoteFade, {
+        toValue: 1,
+        duration: 1100,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: true,
+      }).start();
+    });
   }
 
   function selectMood(key: MoodKey) {
@@ -131,8 +151,13 @@ export default function Onboarding() {
   function finishWithTransition() {
     if (saving) return;
     setSaving(true);
-    // Slower fade out than usual, to keep the quote's lingering feel on exit too.
-    run(() => finish(), { collapseMs: 650 });
+    // Plain, slow fade to black (well, to nothing) — matches how the quote appeared.
+    Animated.timing(quoteFade, {
+      toValue: 0,
+      duration: 900,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: true,
+    }).start(() => finish());
   }
 
   return (
@@ -222,25 +247,27 @@ export default function Onboarding() {
               </Text>
             </View>
             <View style={styles.splitBottom}>
-              <NextLink title="Continue" onPress={() => advance(3)} />
+              <NextLink title="Continue" onPress={goToQuote} />
             </View>
           </View>
         )}
 
         {step === 3 && (
-          <Pressable style={styles.quotePage} onPress={finishWithTransition}>
-            <View style={styles.quoteCenter}>
-              <View style={[styles.bell, { backgroundColor: colors.accentSoft }]}>
-                <Ionicons name="sparkles" size={28} color={colors.accent} />
+          <Animated.View style={[styles.quotePage, { opacity: quoteFade }]}>
+            <Pressable style={styles.quotePressable} onPress={finishWithTransition}>
+              <View style={styles.quoteCenter}>
+                <View style={[styles.bell, { backgroundColor: colors.accentSoft }]}>
+                  <Ionicons name="sparkles" size={28} color={colors.accent} />
+                </View>
+                <Text style={[styles.quoteText, { color: colors.textPrimary, marginTop: spacing.xl }]}>
+                  Even your lows carry a hidden high.
+                </Text>
+                <Text style={[styles.quoteSub, { color: colors.textSecondary }]}>
+                  You just have to learn where to look.
+                </Text>
               </View>
-              <Text style={[styles.quoteText, { color: colors.textPrimary, marginTop: spacing.xl }]}>
-                Even your lows carry a hidden high.
-              </Text>
-              <Text style={[styles.quoteSub, { color: colors.textSecondary }]}>
-                You just have to learn where to look.
-              </Text>
-            </View>
-          </Pressable>
+            </Pressable>
+          </Animated.View>
         )}
       </Animated.View>
 
@@ -271,9 +298,12 @@ const styles = StyleSheet.create({
   },
   splitPage: { flex: 1 },
   splitTop: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
-  splitBottom: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  splitBottom: { alignItems: 'center', justifyContent: 'center', paddingTop: spacing.lg, paddingBottom: spacing.xxxl },
   nextLink: { flexDirection: 'row', alignItems: 'center' },
   quotePage: {
+    flex: 1,
+  },
+  quotePressable: {
     flex: 1,
     alignItems: 'center',
   },
