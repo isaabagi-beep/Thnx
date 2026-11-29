@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { MOOD_OPTIONS, MoodCheck, MoodKey } from '@/components/MoodCheck';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { formatTime } from '@/lib/date';
 import { requestNotificationPermission, scheduleDailyReminder } from '@/lib/notifications';
@@ -13,13 +14,21 @@ import { spacing, useTheme } from '@/theme';
 export default function Onboarding() {
   const { colors, typography } = useTheme();
   const router = useRouter();
-  const [count, setCount] = useState<3 | 5>(3);
+  const [step, setStep] = useState<0 | 1>(0);
+  const [mood, setMood] = useState<MoodKey | null>(null);
+  const [count, setCount] = useState<1 | 3 | 5>(3);
   const [time, setTime] = useState(() => {
     const d = new Date();
     d.setHours(21, 0, 0, 0);
     return d;
   });
   const [saving, setSaving] = useState(false);
+
+  function selectMood(key: MoodKey) {
+    setMood(key);
+    const recommended = MOOD_OPTIONS.find((o) => o.key === key)?.recommended;
+    if (recommended) setCount(recommended);
+  }
 
   async function finish() {
     setSaving(true);
@@ -33,21 +42,49 @@ export default function Onboarding() {
     router.replace('/');
   }
 
+  if (step === 0) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={styles.content}>
+          <Text style={[typography.largeTitle, { color: colors.textPrimary }]}>Благодарность{'\n'}каждый вечер</Text>
+          <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.md }]}>
+            Каждый день в выбранное время мы напомним тебе записать несколько вещей, за которые ты благодарен. Это
+            помогает замечать хорошее.
+          </Text>
+
+          <Text
+            style={[typography.footnote, { color: colors.textSecondary, marginTop: spacing.xxxl, marginBottom: spacing.sm }]}
+          >
+            КАК ТЫ СЕЙЧАС, В ЦЕЛОМ?
+          </Text>
+          <MoodCheck value={mood} onChange={selectMood} />
+
+          {mood === 'low' && (
+            <Text style={[typography.subhead, { color: colors.textSecondary, marginTop: spacing.sm }]}>
+              Окей. Начнём с малого — одного пункта в день. Этого достаточно, а увеличить можно будет в любой момент.
+            </Text>
+          )}
+        </View>
+
+        <View style={styles.footer}>
+          <Button title="Далее" onPress={() => setStep(1)} disabled={!mood} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.content}>
-        <Text style={[typography.largeTitle, { color: colors.textPrimary }]}>Благодарность{'\n'}каждый вечер</Text>
-        <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.md }]}>
-          Каждый день в выбранное время мы напомним тебе записать несколько вещей, за которые ты благодарен. Это
-          помогает замечать хорошее.
-        </Text>
+        <Text style={[typography.title1, { color: colors.textPrimary }]}>Настроим под тебя</Text>
 
-        <View style={{ marginTop: spacing.xxxl }}>
+        <View style={{ marginTop: spacing.xxl }}>
           <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
             СКОЛЬКО ПУНКТОВ В ДЕНЬ
           </Text>
           <SegmentedControl
             options={[
+              { label: '1 пункт', value: 1 },
               { label: '3 пункта', value: 3 },
               { label: '5 пунктов', value: 5 },
             ]}

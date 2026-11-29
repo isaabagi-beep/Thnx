@@ -11,7 +11,7 @@ export interface AppSettings {
   onboarded: boolean;
   reminderHour: number;
   reminderMinute: number;
-  itemCount: 3 | 5;
+  itemCount: 1 | 3 | 5;
 }
 
 const KEYS = {

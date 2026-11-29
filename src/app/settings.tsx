@@ -20,7 +20,7 @@ export default function Settings() {
     }, [])
   );
 
-  async function setCount(itemCount: 3 | 5) {
+  async function setCount(itemCount: 1 | 3 | 5) {
     const next = await updateSettings({ itemCount });
     setSettings(next);
   }
@@ -51,6 +51,7 @@ export default function Settings() {
         </Text>
         <SegmentedControl
           options={[
+            { label: '1 пункт', value: 1 },
             { label: '3 пункта', value: 3 },
             { label: '5 пунктов', value: 5 },
           ]}
