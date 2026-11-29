@@ -58,7 +58,13 @@ export function GratitudeField({
         onSubmitEditing={onSubmitEditing}
         autoFocus={autoFocus}
         placeholder={
-          isRecording ? 'Слушаю...' : voiceInputAvailable ? 'Скажи или напиши...' : minimal ? 'Я благодарен...' : 'Я благодарен за...'
+          isRecording
+            ? 'Listening...'
+            : voiceInputAvailable
+              ? 'Say it or type it...'
+              : minimal
+                ? "I'm grateful..."
+                : "I'm grateful for..."
         }
         placeholderTextColor={isRecording ? colors.accent : colors.textTertiary}
         multiline

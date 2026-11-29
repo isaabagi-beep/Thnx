@@ -44,25 +44,25 @@ export default function Settings() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={{ paddingHorizontal: spacing.lg }}>
-        <ScreenHeader title="Настройки" />
+        <ScreenHeader title="Settings" />
       </View>
 
       <View style={styles.content}>
         <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
-          СКОЛЬКО ПУНКТОВ В ДЕНЬ
+          ITEMS PER DAY
         </Text>
         <SegmentedControl
           options={[
-            { label: '1 пункт', value: 1 },
-            { label: '3 пункта', value: 3 },
-            { label: '5 пунктов', value: 5 },
+            { label: '1', value: 1 },
+            { label: '3', value: 3 },
+            { label: '5', value: 5 },
           ]}
           value={settings.itemCount}
           onChange={setCount}
         />
 
         <Text style={[typography.footnote, { color: colors.textSecondary, marginTop: spacing.xxl, marginBottom: spacing.sm }]}>
-          ВРЕМЯ НАПОМИНАНИЯ
+          REMINDER TIME
         </Text>
         <View style={[styles.timeRow, { backgroundColor: colors.surface }]}>
           <Text style={[typography.title2, { color: colors.textPrimary }]}>
@@ -77,12 +77,12 @@ export default function Settings() {
         </View>
 
         <Text style={[typography.caption, { color: colors.textTertiary, marginTop: spacing.lg }]}>
-          Все записи хранятся только на этом устройстве.
+          All entries are stored only on this device.
         </Text>
 
         {__DEV__ && (
           <Button
-            title="Сбросить онбординг (тест)"
+            title="Reset onboarding (dev)"
             variant="plain"
             style={{ marginTop: spacing.xxl }}
             onPress={async () => {

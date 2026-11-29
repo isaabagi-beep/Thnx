@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "gratitude-app",
+    "name": "Thnx",
     "slug": "gratitude-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,8 +19,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Приложению нужен доступ к микрофону, чтобы записывать благодарности голосом.",
-          "speechRecognitionPermission": "Приложению нужен доступ к распознаванию речи, чтобы превращать вашу речь в текст."
+          "microphonePermission": "Thnx needs microphone access so you can record your gratitude entries by voice.",
+          "speechRecognitionPermission": "Thnx needs speech recognition access to turn your voice into text."
         }
       ]
     ],
@@ -30,8 +30,8 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSSpeechRecognitionUsageDescription": "Приложению нужен доступ к распознаванию речи, чтобы превращать вашу речь в текст.",
-        "NSMicrophoneUsageDescription": "Приложению нужен доступ к микрофону, чтобы записывать благодарности голосом."
+        "NSSpeechRecognitionUsageDescription": "Thnx needs speech recognition access to turn your voice into text.",
+        "NSMicrophoneUsageDescription": "Thnx needs microphone access so you can record your gratitude entries by voice."
       }
     },
     "android": {

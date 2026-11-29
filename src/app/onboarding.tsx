@@ -3,11 +3,10 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
-import { MOOD_OPTIONS, MoodCheck, MoodKey } from '@/components/MoodCheck';
-import { SegmentedControl } from '@/components/SegmentedControl';
+import { MoodCheck, MoodKey } from '@/components/MoodCheck';
 import { formatTime } from '@/lib/date';
 import { requestNotificationPermission, scheduleDailyReminder } from '@/lib/notifications';
 import { updateSettings } from '@/lib/storage';
@@ -15,12 +14,13 @@ import { radius, spacing, useTheme } from '@/theme';
 
 type Step = 0 | 1 | 2;
 
+const ITEM_COUNT = 5;
+
 export default function Onboarding() {
   const { colors, typography, scheme } = useTheme();
   const router = useRouter();
   const [step, setStep] = useState<Step>(0);
   const [mood, setMood] = useState<MoodKey | null>(null);
-  const [count, setCount] = useState<1 | 3 | 5>(3);
   const [time, setTime] = useState(() => {
     const d = new Date();
     d.setHours(21, 0, 0, 0);
@@ -68,17 +68,11 @@ export default function Onboarding() {
     });
   }
 
-  function selectMood(key: MoodKey) {
-    setMood(key);
-    const recommended = MOOD_OPTIONS.find((o) => o.key === key)?.recommended;
-    if (recommended) setCount(recommended);
-  }
-
   async function finish() {
     setSaving(true);
     const hour = time.getHours();
     const minute = time.getMinutes();
-    await updateSettings({ onboarded: true, itemCount: count, reminderHour: hour, reminderMinute: minute });
+    await updateSettings({ onboarded: true, itemCount: ITEM_COUNT, reminderHour: hour, reminderMinute: minute });
     const granted = await requestNotificationPermission();
     if (granted) {
       await scheduleDailyReminder(hour, minute);
@@ -95,7 +89,7 @@ export default function Onboarding() {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <Animated.View style={[styles.content, stageStyle]}>
         {step === 0 && (
-          <>
+          <View style={styles.centeredGroup}>
             <Animated.View
               style={{
                 alignItems: 'center',
@@ -104,11 +98,6 @@ export default function Onboarding() {
               }}
             >
               <Text style={[styles.wordmark, { color: colors.textPrimary }]}>Thnx</Text>
-              <Text
-                style={[typography.body, { color: colors.textSecondary, marginTop: spacing.sm, textAlign: 'center' }]}
-              >
-                Благодарность каждый вечер
-              </Text>
             </Animated.View>
 
             <Animated.View
@@ -116,59 +105,36 @@ export default function Onboarding() {
                 opacity: contentAnim,
                 transform: [{ translateY: contentAnim.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }],
                 marginTop: spacing.xxxl,
+                width: '100%',
               }}
             >
               <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
-                КАК ТЫ СЕЙЧАС, В ЦЕЛОМ?
+                HOW ARE YOU FEELING OVERALL?
               </Text>
-              <MoodCheck value={mood} onChange={selectMood} />
+              <MoodCheck value={mood} onChange={setMood} />
 
               {mood === 'low' && (
                 <Text style={[typography.subhead, { color: colors.textSecondary, marginTop: spacing.sm }]}>
-                  Окей. Начнём с малого — одного пункта в день. Этого достаточно, а увеличить можно будет в любой
-                  момент.
+                  Okay. Take it one small step at a time — you can always pick up the pace later.
                 </Text>
               )}
             </Animated.View>
-          </>
+          </View>
         )}
 
         {step === 1 && (
-          <>
-            <Text style={[typography.title1, { color: colors.textPrimary }]}>Настроим под тебя</Text>
-
-            <View style={{ marginTop: spacing.xxl }}>
-              <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
-                СКОЛЬКО ПУНКТОВ В ДЕНЬ
-              </Text>
-              <SegmentedControl
-                options={[
-                  { label: '1 пункт', value: 1 },
-                  { label: '3 пункта', value: 3 },
-                  { label: '5 пунктов', value: 5 },
-                ]}
-                value={count}
-                onChange={setCount}
-              />
-            </View>
-
-            <View style={{ marginTop: spacing.xxl }}>
-              <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
-                ВРЕМЯ НАПОМИНАНИЯ
-              </Text>
-              <View style={[styles.timeRow, { backgroundColor: colors.surface }]}>
-                <Text style={[typography.title2, { color: colors.textPrimary }]}>
-                  {formatTime(time.getHours(), time.getMinutes())}
-                </Text>
-                <DateTimePicker
-                  value={time}
-                  mode="time"
-                  display={Platform.OS === 'ios' ? 'compact' : 'default'}
-                  onChange={(_, selected) => selected && setTime(selected)}
-                />
-              </View>
-            </View>
-          </>
+          <View style={styles.centeredGroup}>
+            <Text style={[typography.title1, { color: colors.textPrimary, textAlign: 'center' }]}>
+              What time should we remind you?
+            </Text>
+            <DateTimePicker
+              value={time}
+              mode="time"
+              display="spinner"
+              onChange={(_, selected) => selected && setTime(selected)}
+              style={{ marginTop: spacing.lg }}
+            />
+          </View>
         )}
 
         {step === 2 && (
@@ -177,7 +143,7 @@ export default function Onboarding() {
               <Ionicons name="notifications" size={34} color={colors.accent} />
             </View>
             <Text style={[typography.title1, { color: colors.textPrimary, textAlign: 'center', marginTop: spacing.xl }]}>
-              Готово
+              All set
             </Text>
             <Text
               style={[
@@ -185,11 +151,11 @@ export default function Onboarding() {
                 { color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm },
               ]}
             >
-              Каждый день в{' '}
+              Every day at{' '}
               <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>
                 {formatTime(time.getHours(), time.getMinutes())}
               </Text>{' '}
-              мы напомним записать {count === 1 ? 'одну благодарность' : `${count} благодарности`}.
+              we'll remind you to write down {ITEM_COUNT} things you're grateful for.
             </Text>
           </View>
         )}
@@ -207,9 +173,9 @@ export default function Onboarding() {
       </Animated.View>
 
       <View style={styles.footer}>
-        {step === 0 && <Button title="Далее" onPress={() => advance(1)} disabled={!mood} />}
-        {step === 1 && <Button title="Далее" onPress={() => advance(2)} />}
-        {step === 2 && <Button title="Начать" onPress={finish} disabled={saving} />}
+        {step === 0 && <Button title="Next" onPress={() => advance(1)} disabled={!mood} />}
+        {step === 1 && <Button title="Next" onPress={() => advance(2)} />}
+        {step === 2 && <Button title="Get started" onPress={finish} disabled={saving} />}
       </View>
     </SafeAreaView>
   );
@@ -218,20 +184,13 @@ export default function Onboarding() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { flex: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl },
+  centeredGroup: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   wordmark: {
-    fontSize: 48,
+    fontSize: 80,
     fontWeight: '800',
-    letterSpacing: -1,
+    letterSpacing: -2,
   },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
-  timeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: 18,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
   summary: {
     flex: 1,
     alignItems: 'center',

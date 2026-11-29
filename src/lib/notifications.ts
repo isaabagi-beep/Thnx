@@ -17,7 +17,7 @@ export function configureNotificationHandler() {
 async function ensureAndroidChannel() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Вечернее напоминание',
+    name: 'Evening reminder',
     importance: Notifications.AndroidImportance.DEFAULT,
   });
 }
@@ -35,8 +35,8 @@ export async function scheduleDailyReminder(hour: number, minute: number): Promi
   await Notifications.cancelAllScheduledNotificationsAsync();
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'Пара минут для благодарности 🙏',
-      body: 'Запиши, за что ты благодарен сегодня.',
+      title: 'A couple of minutes for gratitude',
+      body: 'Write down what you\'re grateful for today.',
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,

@@ -4,11 +4,11 @@ import { radius, spacing, useTheme } from '@/theme';
 
 export type MoodKey = 'low' | 'mixed' | 'good' | 'great';
 
-export const MOOD_OPTIONS: { key: MoodKey; emoji: string; label: string; recommended: 1 | 3 | 5 }[] = [
-  { key: 'low', emoji: '😔', label: 'Тяжело', recommended: 1 },
-  { key: 'mixed', emoji: '😐', label: 'По-разному', recommended: 3 },
-  { key: 'good', emoji: '🙂', label: 'В целом хорошо', recommended: 3 },
-  { key: 'great', emoji: '😄', label: 'Прекрасно', recommended: 5 },
+export const MOOD_OPTIONS: { key: MoodKey; label: string; recommended: 1 | 3 | 5 }[] = [
+  { key: 'low', label: 'Rough', recommended: 1 },
+  { key: 'mixed', label: 'It varies', recommended: 3 },
+  { key: 'good', label: 'Pretty good', recommended: 3 },
+  { key: 'great', label: 'Great', recommended: 5 },
 ];
 
 export function MoodCheck({ value, onChange }: { value: MoodKey | null; onChange: (m: MoodKey) => void }) {
@@ -32,7 +32,6 @@ export function MoodCheck({ value, onChange }: { value: MoodKey | null; onChange
               },
             ]}
           >
-            <Text style={styles.emoji}>{opt.emoji}</Text>
             <Text style={[typography.headline, { color: colors.textPrimary }]}>{opt.label}</Text>
           </Pressable>
         );
@@ -51,5 +50,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.sm,
   },
-  emoji: { fontSize: 22, marginRight: spacing.md },
 });

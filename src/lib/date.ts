@@ -12,21 +12,21 @@ export function addDays(key: string, delta: number): string {
   return dateKey(date);
 }
 
-const WEEKDAYS_RU = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-const MONTHS_RU = [
-  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
 export function formatHuman(key: string): string {
   const today = dateKey();
   const yesterday = addDays(today, -1);
-  if (key === today) return 'Сегодня';
-  if (key === yesterday) return 'Вчера';
+  if (key === today) return 'Today';
+  if (key === yesterday) return 'Yesterday';
   const [y, m, d] = key.split('-').map(Number);
   const date = new Date(y, m - 1, d);
-  const weekday = WEEKDAYS_RU[date.getDay()];
-  return `${d} ${MONTHS_RU[m - 1]}, ${weekday}`;
+  const weekday = WEEKDAYS_EN[date.getDay()];
+  return `${MONTHS_EN[m - 1]} ${d}, ${weekday}`;
 }
 
 export function formatTime(hour: number, minute: number): string {

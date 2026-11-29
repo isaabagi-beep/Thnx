@@ -98,7 +98,7 @@ export default function Home() {
               <View style={styles.streakRow}>
                 <Ionicons name="flame" size={16} color={colors.accent} />
                 <Text style={[typography.subhead, { color: colors.textSecondary, marginLeft: 4 }]}>
-                  {streak} {streak === 1 ? 'день подряд' : 'дней подряд'}
+                  {streak} day streak
                 </Text>
               </View>
             )}
@@ -119,7 +119,7 @@ export default function Home() {
           showsVerticalScrollIndicator={false}
         >
           <Text style={[typography.headline, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-            {graduated ? 'Благодарность' : 'За что ты сегодня благодарен?'}
+            {graduated ? 'Gratitude' : "What are you grateful for today?"}
           </Text>
           {items.map((value, index) => (
             <GratitudeField
@@ -135,7 +135,7 @@ export default function Home() {
             />
           ))}
           <Text style={[typography.footnote, { color: savedPulse ? colors.accent : 'transparent' }]}>
-            Сохранено
+            Saved
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

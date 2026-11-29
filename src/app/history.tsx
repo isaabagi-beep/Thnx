@@ -21,12 +21,12 @@ export default function History() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={{ paddingHorizontal: spacing.lg }}>
-        <ScreenHeader title="История" />
+        <ScreenHeader title="History" />
       </View>
       {entries.length === 0 ? (
         <View style={styles.empty}>
           <Text style={[typography.body, { color: colors.textSecondary, textAlign: 'center' }]}>
-            Пока нет записей.{'\n'}Заполни сегодняшнюю благодарность — она появится здесь.
+            No entries yet.{'\n'}Fill in today's gratitude — it'll show up here.
           </Text>
         </View>
       ) : (
