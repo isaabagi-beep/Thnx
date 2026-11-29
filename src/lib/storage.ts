@@ -65,6 +65,11 @@ export async function getEntriesSorted(): Promise<GratitudeEntry[]> {
   return Object.values(map).sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
+export async function getFilledDates(): Promise<Set<string>> {
+  const map = await getEntriesMap();
+  return new Set(Object.keys(map));
+}
+
 export async function getStreak(): Promise<number> {
   const map = await getEntriesMap();
   const today = dateKey();

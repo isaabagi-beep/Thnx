@@ -122,6 +122,17 @@ export default function Onboarding() {
     router.replace('/');
   }
 
+  function finishWithTransition() {
+    if (saving) return;
+    setSaving(true);
+    Animated.timing(morph, {
+      toValue: 1,
+      duration: 320,
+      easing: Easing.in(Easing.cubic),
+      useNativeDriver: true,
+    }).start(() => finish());
+  }
+
   const stageStyle = {
     opacity: morph.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
     transform: [{ scale: morph.interpolate({ inputRange: [0, 1], outputRange: [1, 0.05] }) }],
@@ -208,7 +219,7 @@ export default function Onboarding() {
         )}
 
         {step === 3 && (
-          <View style={styles.summary}>
+          <Pressable style={styles.summary} onPress={finishWithTransition}>
             <View style={[styles.bell, { backgroundColor: colors.accentSoft }]}>
               <Ionicons name="sparkles" size={30} color={colors.accent} />
             </View>
@@ -228,7 +239,7 @@ export default function Onboarding() {
             >
               You just have to learn where to look.
             </Text>
-          </View>
+          </Pressable>
         )}
       </Animated.View>
 
@@ -246,7 +257,6 @@ export default function Onboarding() {
       <View style={styles.footer}>
         {step === 1 && <Button title="Next" onPress={() => advance(2)} />}
         {step === 2 && <Button title="Continue" onPress={() => advance(3)} />}
-        {step === 3 && <Button title="Get started" onPress={finish} disabled={saving} />}
       </View>
     </SafeAreaView>
   );
