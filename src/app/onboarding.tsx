@@ -60,7 +60,6 @@ export default function Onboarding() {
   });
   const [saving, setSaving] = useState(false);
   const [showMood, setShowMood] = useState(false);
-  const [showTapHint, setShowTapHint] = useState(false);
 
   const { morph, run, stageStyle } = useMorphTransition();
 
@@ -76,7 +75,6 @@ export default function Onboarding() {
     Animated.spring(titleAnim, { toValue: 1, useNativeDriver: true, friction: 7, tension: 50 }).start(() => {
       // "Thnx" just sits there, frozen, until the person taps it.
       setTimeout(() => {
-        setShowTapHint(true);
         Animated.loop(
           Animated.sequence([
             Animated.timing(hintAnim, { toValue: 1, duration: 900, useNativeDriver: true }),
@@ -91,7 +89,6 @@ export default function Onboarding() {
   function revealMood() {
     if (showMood) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setShowTapHint(false);
     LayoutAnimation.configureNext(
       LayoutAnimation.create(500, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity)
     );
@@ -167,7 +164,7 @@ export default function Onboarding() {
               <Text style={[styles.wordmark, { color: colors.textPrimary }]}>Thnx</Text>
             </Animated.View>
 
-            {showTapHint && !showMood && (
+            {!showMood && (
               <Animated.Text
                 style={[typography.footnote, { color: colors.textTertiary, opacity: hintAnim }]}
               >
@@ -288,11 +285,17 @@ const styles = StyleSheet.create({
     fontSize: 128,
     fontWeight: '800',
     letterSpacing: -2,
-    transform: [{ scaleY: 2 }],
+    transform: [{ scaleY: 2.15 }],
   },
   splitPage: { flex: 1 },
-  splitTop: { alignItems: 'center', paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl * 1.6 },
-  splitBottom: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  splitTop: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+  splitBottom: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 56,
+    alignItems: 'center',
+  },
   nextLink: { flexDirection: 'row', alignItems: 'center' },
   quotePage: {
     flex: 1,
