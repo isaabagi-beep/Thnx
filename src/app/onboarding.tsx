@@ -15,7 +15,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '@/components/Button';
 import { MoodCheck, MoodKey } from '@/components/MoodCheck';
 import { SwipeTimePicker } from '@/components/SwipeTimePicker';
 import { useMorphTransition } from '@/hooks/useMorphTransition';
@@ -30,6 +29,23 @@ const ITEM_COUNT = 5;
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+function NextLink({ title, onPress }: { title: string; onPress: () => void }) {
+  const { colors, typography } = useTheme();
+  return (
+    <Pressable
+      onPress={() => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        onPress();
+      }}
+      hitSlop={12}
+      style={styles.nextLink}
+    >
+      <Text style={[typography.headline, { color: colors.accent, marginRight: 4 }]}>{title}</Text>
+      <Ionicons name="chevron-forward" size={20} color={colors.accent} />
+    </Pressable>
+  );
 }
 
 export default function Onboarding() {
@@ -87,7 +103,12 @@ export default function Onboarding() {
   }
 
   function advance(next: Step) {
-    run(() => setStep(next));
+    if (next === 3) {
+      // The quote gets a slower, more lingering reveal than other steps.
+      run(() => setStep(next), { collapseMs: 320, expandFriction: 16, expandTension: 20 });
+    } else {
+      run(() => setStep(next));
+    }
   }
 
   function selectMood(key: MoodKey) {
@@ -110,7 +131,8 @@ export default function Onboarding() {
   function finishWithTransition() {
     if (saving) return;
     setSaving(true);
-    run(() => finish());
+    // Slower fade out than usual, to keep the quote's lingering feel on exit too.
+    run(() => finish(), { collapseMs: 650 });
   }
 
   return (
@@ -162,34 +184,46 @@ export default function Onboarding() {
         )}
 
         {step === 1 && (
-          <View style={styles.centeredGroup}>
-            <Text style={[typography.title1, { color: colors.textPrimary, textAlign: 'center' }]}>
-              What time should we remind you?
-            </Text>
-            <SwipeTimePicker value={time} onChange={setTime} />
+          <View style={styles.splitPage}>
+            <View style={styles.splitTop}>
+              <Text style={[typography.title1, { color: colors.textPrimary, textAlign: 'center' }]}>
+                What time should we remind you?
+              </Text>
+              <SwipeTimePicker value={time} onChange={setTime} />
+            </View>
+            <View style={styles.splitBottom}>
+              <NextLink title="Next" onPress={() => advance(2)} />
+            </View>
           </View>
         )}
 
         {step === 2 && (
-          <View style={styles.summary}>
-            <View style={[styles.bell, { backgroundColor: colors.accentSoft }]}>
-              <Ionicons name="notifications" size={34} color={colors.accent} />
+          <View style={styles.splitPage}>
+            <View style={styles.splitTop}>
+              <View style={[styles.bell, { backgroundColor: colors.accentSoft }]}>
+                <Ionicons name="notifications" size={34} color={colors.accent} />
+              </View>
+              <Text
+                style={[typography.title1, { color: colors.textPrimary, textAlign: 'center', marginTop: spacing.xl }]}
+              >
+                All set
+              </Text>
+              <Text
+                style={[
+                  typography.body,
+                  { color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm },
+                ]}
+              >
+                Every day at{' '}
+                <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>
+                  {formatTime(time.getHours(), time.getMinutes())}
+                </Text>{' '}
+                we'll remind you to write down {ITEM_COUNT} things you're grateful for.
+              </Text>
             </View>
-            <Text style={[typography.title1, { color: colors.textPrimary, textAlign: 'center', marginTop: spacing.xl }]}>
-              All set
-            </Text>
-            <Text
-              style={[
-                typography.body,
-                { color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm },
-              ]}
-            >
-              Every day at{' '}
-              <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>
-                {formatTime(time.getHours(), time.getMinutes())}
-              </Text>{' '}
-              we'll remind you to write down {ITEM_COUNT} things you're grateful for.
-            </Text>
+            <View style={styles.splitBottom}>
+              <NextLink title="Continue" onPress={() => advance(3)} />
+            </View>
           </View>
         )}
 
@@ -221,10 +255,6 @@ export default function Onboarding() {
         />
       </Animated.View>
 
-      <View style={styles.footer}>
-        {step === 1 && <Button title="Next" onPress={() => advance(2)} />}
-        {step === 2 && <Button title="Continue" onPress={() => advance(3)} />}
-      </View>
     </SafeAreaView>
   );
 }
@@ -239,12 +269,10 @@ const styles = StyleSheet.create({
     letterSpacing: -2,
     transform: [{ scaleY: 2 }],
   },
-  footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
-  summary: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  splitPage: { flex: 1 },
+  splitTop: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+  splitBottom: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  nextLink: { flexDirection: 'row', alignItems: 'center' },
   quotePage: {
     flex: 1,
     alignItems: 'center',
