@@ -13,6 +13,7 @@ export function GratitudeField({
   isRecording,
   recordDisabled,
   onToggleRecord,
+  voiceInputAvailable,
 }: {
   index: number;
   value: string;
@@ -22,6 +23,7 @@ export function GratitudeField({
   isRecording: boolean;
   recordDisabled?: boolean;
   onToggleRecord: () => void;
+  voiceInputAvailable: boolean;
 }) {
   const { colors, typography } = useTheme();
   const pulse = useRef(new Animated.Value(1)).current;
@@ -51,7 +53,7 @@ export function GratitudeField({
         onChangeText={onChangeText}
         onSubmitEditing={onSubmitEditing}
         autoFocus={autoFocus}
-        placeholder={isRecording ? 'Слушаю...' : 'Скажи или напиши...'}
+        placeholder={isRecording ? 'Слушаю...' : voiceInputAvailable ? 'Скажи или напиши...' : 'Я благодарен за...'}
         placeholderTextColor={isRecording ? colors.accent : colors.textTertiary}
         multiline
         returnKeyType="next"
@@ -62,30 +64,32 @@ export function GratitudeField({
           { color: colors.textPrimary, borderBottomColor: isRecording ? colors.accent : colors.separator },
         ]}
       />
-      <Pressable
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          onToggleRecord();
-        }}
-        disabled={recordDisabled}
-        hitSlop={10}
-        style={styles.micButton}
-      >
-        <Animated.View
-          style={[
-            styles.micCircle,
-            {
-              backgroundColor: isRecording ? colors.accent : colors.surface,
-              borderColor: colors.separator,
-              borderWidth: isRecording ? 0 : 1,
-              opacity: recordDisabled ? 0.35 : 1,
-              transform: [{ scale: pulse }],
-            },
-          ]}
+      {voiceInputAvailable && (
+        <Pressable
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            onToggleRecord();
+          }}
+          disabled={recordDisabled}
+          hitSlop={10}
+          style={styles.micButton}
         >
-          <Ionicons name={isRecording ? 'stop' : 'mic'} size={16} color={isRecording ? '#FFFFFF' : colors.accent} />
-        </Animated.View>
-      </Pressable>
+          <Animated.View
+            style={[
+              styles.micCircle,
+              {
+                backgroundColor: isRecording ? colors.accent : colors.surface,
+                borderColor: colors.separator,
+                borderWidth: isRecording ? 0 : 1,
+                opacity: recordDisabled ? 0.35 : 1,
+                transform: [{ scale: pulse }],
+              },
+            ]}
+          >
+            <Ionicons name={isRecording ? 'stop' : 'mic'} size={16} color={isRecording ? '#FFFFFF' : colors.accent} />
+          </Animated.View>
+        </Pressable>
+      )}
     </View>
   );
 }

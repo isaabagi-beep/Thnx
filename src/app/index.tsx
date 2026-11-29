@@ -73,7 +73,7 @@ export default function Home() {
     }, 500);
   }
 
-  const { recordingIndex, toggleRecording } = useVoiceInput(onChangeItem);
+  const { recordingIndex, toggleRecording, voiceInputAvailable } = useVoiceInput(onChangeItem);
 
   if (!ready || !settings) {
     return (
@@ -129,6 +129,7 @@ export default function Home() {
               isRecording={recordingIndex === index}
               recordDisabled={recordingIndex !== null && recordingIndex !== index}
               onToggleRecord={() => toggleRecording(index)}
+              voiceInputAvailable={voiceInputAvailable}
             />
           ))}
           <Text style={[typography.footnote, { color: savedPulse ? colors.accent : 'transparent' }]}>
