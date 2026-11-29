@@ -3,7 +3,16 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  LayoutAnimation,
+  Platform,
+  StyleSheet,
+  Text,
+  UIManager,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { MoodCheck, MoodKey } from '@/components/MoodCheck';
@@ -16,6 +25,10 @@ type Step = 0 | 1 | 2;
 
 const ITEM_COUNT = 5;
 
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
 export default function Onboarding() {
   const { colors, typography, scheme } = useTheme();
   const router = useRouter();
@@ -27,6 +40,7 @@ export default function Onboarding() {
     return d;
   });
   const [saving, setSaving] = useState(false);
+  const [showMood, setShowMood] = useState(false);
 
   // Drives the "collapse to a point, then expand from it" transition between steps.
   // 0 = settled/visible, 1 = fully collapsed (content swaps here, behind a blur veil).
@@ -37,16 +51,22 @@ export default function Onboarding() {
 
   useEffect(() => {
     titleAnim.setValue(0);
-    contentAnim.setValue(0);
-    Animated.stagger(180, [
-      Animated.spring(titleAnim, { toValue: 1, useNativeDriver: true, friction: 7, tension: 50 }),
-      Animated.timing(contentAnim, {
-        toValue: 1,
-        duration: 500,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-    ]).start();
+    Animated.spring(titleAnim, { toValue: 1, useNativeDriver: true, friction: 7, tension: 50 }).start(() => {
+      // Let "Thnx" sit alone for a beat before it rises and the question appears.
+      setTimeout(() => {
+        LayoutAnimation.configureNext(
+          LayoutAnimation.create(500, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity)
+        );
+        setShowMood(true);
+        contentAnim.setValue(0);
+        Animated.timing(contentAnim, {
+          toValue: 1,
+          duration: 450,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }).start();
+      }, 500);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -100,25 +120,27 @@ export default function Onboarding() {
               <Text style={[styles.wordmark, { color: colors.textPrimary }]}>Thnx</Text>
             </Animated.View>
 
-            <Animated.View
-              style={{
-                opacity: contentAnim,
-                transform: [{ translateY: contentAnim.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }],
-                marginTop: spacing.xxxl,
-                width: '100%',
-              }}
-            >
-              <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
-                HOW ARE YOU FEELING OVERALL?
-              </Text>
-              <MoodCheck value={mood} onChange={setMood} />
-
-              {mood === 'low' && (
-                <Text style={[typography.subhead, { color: colors.textSecondary, marginTop: spacing.sm }]}>
-                  Okay. Take it one small step at a time — you can always pick up the pace later.
+            {showMood && (
+              <Animated.View
+                style={{
+                  opacity: contentAnim,
+                  transform: [{ translateY: contentAnim.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }],
+                  marginTop: spacing.xxxl,
+                  width: '100%',
+                }}
+              >
+                <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
+                  HOW ARE YOU FEELING OVERALL?
                 </Text>
-              )}
-            </Animated.View>
+                <MoodCheck value={mood} onChange={setMood} />
+
+                {mood === 'low' && (
+                  <Text style={[typography.subhead, { color: colors.textSecondary, marginTop: spacing.sm }]}>
+                    Okay. Take it one small step at a time — you can always pick up the pace later.
+                  </Text>
+                )}
+              </Animated.View>
+            )}
           </View>
         )}
 
