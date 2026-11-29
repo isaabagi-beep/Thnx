@@ -14,6 +14,7 @@ export function GratitudeField({
   recordDisabled,
   onToggleRecord,
   voiceInputAvailable,
+  minimal,
 }: {
   index: number;
   value: string;
@@ -24,6 +25,7 @@ export function GratitudeField({
   recordDisabled?: boolean;
   onToggleRecord: () => void;
   voiceInputAvailable: boolean;
+  minimal?: boolean;
 }) {
   const { colors, typography } = useTheme();
   const pulse = useRef(new Animated.Value(1)).current;
@@ -45,15 +47,19 @@ export function GratitudeField({
 
   return (
     <View style={styles.row}>
-      <View style={[styles.badge, { backgroundColor: colors.accentSoft }]}>
-        <Text style={[typography.footnote, { color: colors.accent, fontWeight: '700' }]}>{index + 1}</Text>
-      </View>
+      {!minimal && (
+        <View style={[styles.badge, { backgroundColor: colors.accentSoft }]}>
+          <Text style={[typography.footnote, { color: colors.accent, fontWeight: '700' }]}>{index + 1}</Text>
+        </View>
+      )}
       <TextInput
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmitEditing}
         autoFocus={autoFocus}
-        placeholder={isRecording ? 'Слушаю...' : voiceInputAvailable ? 'Скажи или напиши...' : 'Я благодарен за...'}
+        placeholder={
+          isRecording ? 'Слушаю...' : voiceInputAvailable ? 'Скажи или напиши...' : minimal ? 'Я благодарен...' : 'Я благодарен за...'
+        }
         placeholderTextColor={isRecording ? colors.accent : colors.textTertiary}
         multiline
         returnKeyType="next"

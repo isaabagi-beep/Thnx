@@ -74,6 +74,7 @@ export default function Home() {
   }
 
   const { recordingIndex, toggleRecording, voiceInputAvailable } = useVoiceInput(onChangeItem);
+  const graduated = streak >= 7;
 
   if (!ready || !settings) {
     return (
@@ -118,7 +119,7 @@ export default function Home() {
           showsVerticalScrollIndicator={false}
         >
           <Text style={[typography.headline, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-            За что ты сегодня благодарен?
+            {graduated ? 'Благодарность' : 'За что ты сегодня благодарен?'}
           </Text>
           {items.map((value, index) => (
             <GratitudeField
@@ -130,6 +131,7 @@ export default function Home() {
               recordDisabled={recordingIndex !== null && recordingIndex !== index}
               onToggleRecord={() => toggleRecording(index)}
               voiceInputAvailable={voiceInputAvailable}
+              minimal={graduated}
             />
           ))}
           <Text style={[typography.footnote, { color: savedPulse ? colors.accent : 'transparent' }]}>
