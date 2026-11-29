@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
@@ -110,25 +110,16 @@ export default function Onboarding() {
   }
 
   function goToQuote() {
-    // Step 2 still collapses away as usual, but the quote itself doesn't pop
-    // in with the shared scale/blur effect — it just fades in, slowly, as if
-    // it was already there.
-    Animated.timing(morph, {
+    // No collapse/scale/blur here — the swap is instant, and the quote fades
+    // in exactly like it fades out, so entrance and exit mirror each other.
+    setStep(3);
+    quoteFade.setValue(0);
+    Animated.timing(quoteFade, {
       toValue: 1,
-      duration: 320,
-      easing: Easing.in(Easing.cubic),
+      duration: 900,
+      easing: Easing.inOut(Easing.ease),
       useNativeDriver: true,
-    }).start(() => {
-      setStep(3);
-      morph.setValue(0);
-      quoteFade.setValue(0);
-      Animated.timing(quoteFade, {
-        toValue: 1,
-        duration: 1100,
-        easing: Easing.inOut(Easing.ease),
-        useNativeDriver: true,
-      }).start();
-    });
+    }).start();
   }
 
   function selectMood(key: MoodKey) {
@@ -256,10 +247,13 @@ export default function Onboarding() {
           <Animated.View style={[styles.quotePage, { opacity: quoteFade }]}>
             <Pressable style={styles.quotePressable} onPress={finishWithTransition}>
               <View style={styles.quoteCenter}>
-                <View style={[styles.bell, { backgroundColor: colors.accentSoft }]}>
-                  <Ionicons name="sparkles" size={28} color={colors.accent} />
-                </View>
-                <Text style={[styles.quoteText, { color: colors.textPrimary, marginTop: spacing.xl }]}>
+                <MaterialCommunityIcons
+                  name="star-four-points"
+                  size={34}
+                  color="#FFFFFF"
+                  style={styles.sparkle}
+                />
+                <Text style={[styles.quoteText, { color: colors.textPrimary, marginTop: spacing.lg }]}>
                   Even your lows carry a hidden high.
                 </Text>
                 <Text style={[styles.quoteSub, { color: colors.textSecondary }]}>
@@ -314,6 +308,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     paddingBottom: 140,
+  },
+  sparkle: {
+    transform: [{ translateY: -6 }, { scaleY: 1.2 }],
   },
   quoteText: {
     fontSize: 44,
