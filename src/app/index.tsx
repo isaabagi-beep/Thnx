@@ -155,7 +155,7 @@ export default function Home() {
           </KeyboardAvoidingView>
         ) : (
           <View style={styles.completeWrap}>
-            <ProgressHeatmap filledDates={filledDates} streak={streak} large />
+            <ProgressHeatmap filledDates={filledDates} todayCompleted={view === 'complete'} streak={streak} large />
             <Pressable onPress={editAgain} hitSlop={8} style={{ marginTop: spacing.xxl }}>
               <Text style={[{ color: colors.textTertiary }]}>Edit today's entries</Text>
             </Pressable>
@@ -198,6 +198,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
+    paddingBottom: 120,
   },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
 });

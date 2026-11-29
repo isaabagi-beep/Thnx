@@ -195,11 +195,11 @@ export default function Onboarding() {
 
         {step === 3 && (
           <Pressable style={styles.quotePage} onPress={finishWithTransition}>
-            <View style={[styles.bell, { backgroundColor: colors.accentSoft, marginTop: spacing.xl }]}>
-              <Ionicons name="sparkles" size={28} color={colors.accent} />
-            </View>
             <View style={styles.quoteCenter}>
-              <Text style={[styles.quoteText, { color: colors.textPrimary }]}>
+              <View style={[styles.bell, { backgroundColor: colors.accentSoft }]}>
+                <Ionicons name="sparkles" size={28} color={colors.accent} />
+              </View>
+              <Text style={[styles.quoteText, { color: colors.textPrimary, marginTop: spacing.xl }]}>
                 Even your lows carry a hidden high.
               </Text>
               <Text style={[styles.quoteSub, { color: colors.textSecondary }]}>
@@ -255,11 +255,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
+    paddingBottom: 140,
   },
   quoteText: {
-    fontSize: 36,
+    fontSize: 44,
     fontWeight: '700',
-    lineHeight: 44,
+    lineHeight: 52,
     letterSpacing: -0.5,
     textAlign: 'center',
   },
