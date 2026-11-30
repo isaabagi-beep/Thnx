@@ -134,25 +134,26 @@ export default function Home() {
       <Animated.View style={[{ flex: 1 }, stageStyle]}>
         {view === 'entry' ? (
           <View style={styles.entryWrap}>
-            {!voiceAvailable ? (
-              <Text style={[{ color: colors.textSecondary, textAlign: 'center', paddingHorizontal: spacing.xl }]}>
-                Voice recording needs the full app build — not available in this preview.
+            {!voiceAvailable && (
+              <Text
+                style={[
+                  { color: colors.textTertiary, textAlign: 'center', paddingHorizontal: spacing.xl, marginBottom: spacing.xl },
+                ]}
+              >
+                Preview only — speech isn't transcribed here, the full build is needed for that.
               </Text>
-            ) : (
-              <>
-                <VoiceRecorder
-                  isRecording={isRecording}
-                  readyToStop={readyToStop}
-                  liveText={liveText}
-                  onStart={start}
-                  onStop={finishRecording}
-                />
-                {!isRecording && !graduated && (
-                  <View style={{ marginTop: spacing.xxxl }}>
-                    <HintButton />
-                  </View>
-                )}
-              </>
+            )}
+            <VoiceRecorder
+              isRecording={isRecording}
+              readyToStop={readyToStop}
+              liveText={liveText}
+              onStart={start}
+              onStop={finishRecording}
+            />
+            {!isRecording && !graduated && (
+              <View style={{ marginTop: spacing.xxxl }}>
+                <HintButton />
+              </View>
             )}
           </View>
         ) : (

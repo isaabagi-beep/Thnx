@@ -68,9 +68,12 @@ export function useContinuousRecording() {
 
   const start = useCallback(async () => {
     const mod = getSpeechModule();
-    if (!mod) return;
-    const permission = await mod.ExpoSpeechRecognitionModule.requestPermissionsAsync();
-    if (!permission.granted) return;
+    if (mod) {
+      const permission = await mod.ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      if (!permission.granted) return;
+    }
+    // Without the native module (e.g. previewing in Expo Go), the timer and
+    // circle still work — there's just no real transcription happening.
 
     committedRef.current = '';
     interimRef.current = '';
@@ -91,7 +94,7 @@ export function useContinuousRecording() {
       }
     }, 1000);
 
-    startSegment();
+    if (mod) startSegment();
   }, [startSegment, stopTicker]);
 
   const stop = useCallback((): { transcript: string; seconds: number } => {
