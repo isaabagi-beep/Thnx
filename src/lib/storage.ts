@@ -3,7 +3,8 @@ import { addDays, dateKey } from './date';
 
 export interface GratitudeEntry {
   date: string;
-  items: string[];
+  transcript: string;
+  durationSec: number;
   updatedAt: number;
 }
 
@@ -11,7 +12,6 @@ export interface AppSettings {
   onboarded: boolean;
   reminderHour: number;
   reminderMinute: number;
-  itemCount: 1 | 3 | 5;
   lastReminderArmDate: string | null;
 }
 
@@ -24,7 +24,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   onboarded: false,
   reminderHour: 21,
   reminderMinute: 0,
-  itemCount: 3,
   lastReminderArmDate: null,
 };
 
@@ -51,13 +50,13 @@ export async function getEntry(date: string): Promise<GratitudeEntry | undefined
   return map[date];
 }
 
-export async function saveEntry(date: string, items: string[]): Promise<void> {
+export async function saveEntry(date: string, transcript: string, durationSec: number): Promise<void> {
   const map = await getEntriesMap();
-  const cleaned = items.map((i) => i.trim()).filter(Boolean);
-  if (cleaned.length === 0) {
+  const cleaned = transcript.trim();
+  if (!cleaned) {
     delete map[date];
   } else {
-    map[date] = { date, items: cleaned, updatedAt: Date.now() };
+    map[date] = { date, transcript: cleaned, durationSec, updatedAt: Date.now() };
   }
   await AsyncStorage.setItem(KEYS.ENTRIES, JSON.stringify(map));
 }
@@ -72,9 +71,9 @@ export async function getFilledDates(): Promise<Set<string>> {
   return new Set(Object.keys(map));
 }
 
-export async function isTodayComplete(itemCount: number): Promise<boolean> {
+export async function isTodayComplete(): Promise<boolean> {
   const entry = await getEntry(dateKey());
-  return Boolean(entry && entry.items.length >= itemCount);
+  return Boolean(entry && entry.transcript);
 }
 
 export async function getStreak(): Promise<number> {

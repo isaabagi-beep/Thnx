@@ -6,12 +6,12 @@ const NUDGE_INTERVAL_MIN = 15;
 const MAX_NUDGES = 6; // covers 1h15m of gentle nudging past the chosen time
 
 const NUDGES = [
-  { title: 'What are you grateful for today?', body: 'Take a minute before bed to write it down.' },
+  { title: 'What are you grateful for today?', body: 'Take 30 seconds before bed to say it out loud.' },
   { title: 'Still there?', body: "Today's gratitude is waiting for you, whenever you're ready." },
-  { title: 'A quick moment of gratitude', body: 'Even one line counts. What made today good?' },
-  { title: 'Before you sleep...', body: "Jot down something you're grateful for today." },
-  { title: 'Gentle reminder', body: 'Your gratitude for today is still empty.' },
-  { title: 'Last nudge for today', body: "No pressure — just a minute, whenever you're free." },
+  { title: 'A quick moment of gratitude', body: 'Just say it. What made today good?' },
+  { title: 'Before you sleep...', body: "Speak up about what you're grateful for today." },
+  { title: 'Gentle reminder', body: "You haven't said today's gratitude out loud yet." },
+  { title: 'Last nudge for today', body: "No pressure — just 30 seconds, whenever you're free." },
 ];
 
 export function configureNotificationHandler() {

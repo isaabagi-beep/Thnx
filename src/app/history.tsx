@@ -40,11 +40,7 @@ export default function History() {
               <Text style={[typography.headline, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
                 {formatHuman(item.date)}
               </Text>
-              {item.items.map((text, i) => (
-                <Text key={i} style={[typography.body, { color: colors.textSecondary, marginBottom: 4 }]}>
-                  •  {text}
-                </Text>
-              ))}
+              <Text style={[typography.body, { color: colors.textSecondary }]}>{item.transcript}</Text>
             </Card>
           )}
         />

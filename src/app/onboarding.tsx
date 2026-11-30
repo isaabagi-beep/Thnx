@@ -26,8 +26,6 @@ import { radius, spacing, useTheme } from '@/theme';
 
 type Step = 0 | 1 | 2 | 3;
 
-const ITEM_COUNT = 5;
-
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
@@ -129,7 +127,7 @@ export default function Onboarding() {
     setSaving(true);
     const hour = time.getHours();
     const minute = time.getMinutes();
-    await updateSettings({ onboarded: true, itemCount: ITEM_COUNT, reminderHour: hour, reminderMinute: minute });
+    await updateSettings({ onboarded: true, reminderHour: hour, reminderMinute: minute });
     const granted = await requestNotificationPermission();
     if (granted) {
       await armTodaysReminders(hour, minute, false);
@@ -235,7 +233,7 @@ export default function Onboarding() {
                 <Text style={{ color: colors.textPrimary, fontWeight: '700' }}>
                   {formatTime(time.getHours(), time.getMinutes())}
                 </Text>{' '}
-                we'll remind you to write down {ITEM_COUNT} things you're grateful for.
+                we'll remind you to say out loud what you're grateful for — just talk for at least 30 seconds.
               </Text>
             </View>
             <View style={styles.splitBottom}>

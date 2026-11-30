@@ -5,7 +5,6 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { SegmentedControl } from '@/components/SegmentedControl';
 import { formatTime } from '@/lib/date';
 import { armTodaysReminders, requestNotificationPermission } from '@/lib/notifications';
 import { AppSettings, getSettings, isTodayComplete, updateSettings } from '@/lib/storage';
@@ -22,11 +21,6 @@ export default function Settings() {
     }, [])
   );
 
-  async function setCount(itemCount: 1 | 3 | 5) {
-    const next = await updateSettings({ itemCount });
-    setSettings(next);
-  }
-
   async function setTime(date: Date) {
     const hour = date.getHours();
     const minute = date.getMinutes();
@@ -34,7 +28,7 @@ export default function Settings() {
     setSettings(next);
     const granted = await requestNotificationPermission();
     if (granted) {
-      const doneToday = await isTodayComplete(next.itemCount);
+      const doneToday = await isTodayComplete();
       await armTodaysReminders(hour, minute, doneToday);
     }
   }
@@ -52,19 +46,6 @@ export default function Settings() {
 
       <View style={styles.content}>
         <Text style={[typography.footnote, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
-          ITEMS PER DAY
-        </Text>
-        <SegmentedControl
-          options={[
-            { label: '1', value: 1 },
-            { label: '3', value: 3 },
-            { label: '5', value: 5 },
-          ]}
-          value={settings.itemCount}
-          onChange={setCount}
-        />
-
-        <Text style={[typography.footnote, { color: colors.textSecondary, marginTop: spacing.xxl, marginBottom: spacing.sm }]}>
           REMINDER TIME
         </Text>
         <View style={[styles.timeRow, { backgroundColor: colors.surface }]}>
