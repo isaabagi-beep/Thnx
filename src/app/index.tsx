@@ -88,10 +88,6 @@ export default function Home() {
     run(() => setView('complete'));
   }
 
-  function editAgain() {
-    run(() => setView('entry'));
-  }
-
   if (launchStage === 'splash') {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -160,9 +156,6 @@ export default function Home() {
         ) : (
           <View style={styles.completeWrap}>
             <ProgressHeatmap filledDates={filledDates} todayCompleted={view === 'complete'} streak={streak} large />
-            <Pressable onPress={editAgain} hitSlop={8} style={{ marginTop: spacing.xxl }}>
-              <Text style={[{ color: colors.textTertiary }]}>Record again</Text>
-            </Pressable>
           </View>
         )}
       </Animated.View>

@@ -5,8 +5,8 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '@/components/Card';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { formatDuration, formatHuman } from '@/lib/date';
-import { GratitudeEntry, getEntriesSorted } from '@/lib/storage';
+import { formatDuration, formatHuman, formatTotalDuration } from '@/lib/date';
+import { GratitudeEntry, getEntriesSorted, getTotalSecondsSpoken } from '@/lib/storage';
 import { spacing, useTheme } from '@/theme';
 
 const SUCCESS_GREEN = '#34C759';
@@ -14,10 +14,12 @@ const SUCCESS_GREEN = '#34C759';
 export default function History() {
   const { colors, typography } = useTheme();
   const [entries, setEntries] = useState<GratitudeEntry[]>([]);
+  const [totalSeconds, setTotalSeconds] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
       getEntriesSorted().then(setEntries);
+      getTotalSecondsSpoken().then(setTotalSeconds);
     }, [])
   );
 
@@ -38,6 +40,16 @@ export default function History() {
           keyExtractor={(e) => e.date}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View style={styles.totalCard}>
+              <Text style={[styles.totalNumber, { color: colors.textPrimary }]}>
+                {formatTotalDuration(totalSeconds)}
+              </Text>
+              <Text style={[typography.subhead, { color: colors.textSecondary, marginTop: 4 }]}>
+                spent being grateful
+              </Text>
+            </View>
+          }
           renderItem={({ item }) => (
             <Card style={{ ...styles.row, marginBottom: spacing.md }}>
               <View style={[styles.check, { backgroundColor: colors.accentSoft }]}>
@@ -61,6 +73,8 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   list: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xxxl },
+  totalCard: { alignItems: 'center', marginBottom: spacing.xxl, paddingVertical: spacing.lg },
+  totalNumber: { fontSize: 44, fontWeight: '700', letterSpacing: -1 },
   row: { flexDirection: 'row', alignItems: 'center' },
   check: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
 });

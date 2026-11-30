@@ -69,6 +69,11 @@ export async function isTodayComplete(): Promise<boolean> {
   return Boolean(await getEntry(dateKey()));
 }
 
+export async function getTotalSecondsSpoken(): Promise<number> {
+  const map = await getEntriesMap();
+  return Object.values(map).reduce((sum, e) => sum + e.durationSec, 0);
+}
+
 export async function getStreak(): Promise<number> {
   const map = await getEntriesMap();
   const today = dateKey();
