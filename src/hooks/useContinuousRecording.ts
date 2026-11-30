@@ -97,16 +97,15 @@ export function useContinuousRecording() {
     if (mod) startSegment();
   }, [startSegment, stopTicker]);
 
-  const stop = useCallback((): { transcript: string; seconds: number } => {
+  // The spoken words themselves are never stored — only that the person
+  // did it, and for how long. There's nothing to analyze or show later.
+  const stop = useCallback((): { seconds: number } => {
     wantsRecordingRef.current = false;
     stopTicker();
     setIsRecording(false);
     const mod = getSpeechModule();
     if (mod) mod.ExpoSpeechRecognitionModule.stop();
-    return {
-      transcript: [committedRef.current, interimRef.current].filter(Boolean).join(' ').trim(),
-      seconds: secondsRef.current,
-    };
+    return { seconds: secondsRef.current };
   }, [stopTicker]);
 
   useEffect(() => stopTicker, [stopTicker]);

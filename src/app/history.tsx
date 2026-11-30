@@ -1,12 +1,15 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '@/components/Card';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { formatHuman } from '@/lib/date';
+import { formatDuration, formatHuman } from '@/lib/date';
 import { GratitudeEntry, getEntriesSorted } from '@/lib/storage';
 import { spacing, useTheme } from '@/theme';
+
+const SUCCESS_GREEN = '#34C759';
 
 export default function History() {
   const { colors, typography } = useTheme();
@@ -26,7 +29,7 @@ export default function History() {
       {entries.length === 0 ? (
         <View style={styles.empty}>
           <Text style={[typography.body, { color: colors.textSecondary, textAlign: 'center' }]}>
-            No entries yet.{'\n'}Fill in today's gratitude — it'll show up here.
+            No entries yet.{'\n'}Record today's gratitude — it'll show up here.
           </Text>
         </View>
       ) : (
@@ -36,11 +39,16 @@ export default function History() {
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
-            <Card style={{ marginBottom: spacing.md }}>
-              <Text style={[typography.headline, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
-                {formatHuman(item.date)}
-              </Text>
-              <Text style={[typography.body, { color: colors.textSecondary }]}>{item.transcript}</Text>
+            <Card style={{ ...styles.row, marginBottom: spacing.md }}>
+              <View style={[styles.check, { backgroundColor: colors.accentSoft }]}>
+                <Ionicons name="checkmark" size={18} color={SUCCESS_GREEN} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[typography.headline, { color: colors.textPrimary }]}>{formatHuman(item.date)}</Text>
+                <Text style={[typography.footnote, { color: colors.textSecondary, marginTop: 2 }]}>
+                  Spoke for {formatDuration(item.durationSec)}
+                </Text>
+              </View>
             </Card>
           )}
         />
@@ -53,4 +61,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   list: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xxxl },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  check: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
 });

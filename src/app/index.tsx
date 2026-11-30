@@ -49,7 +49,7 @@ export default function Home() {
         const streakCount = await getStreak();
         const dates = await getFilledDates();
         if (cancelled) return;
-        const complete = Boolean(entry?.transcript);
+        const complete = Boolean(entry);
         setSettings(s);
         setStreak(streakCount);
         setFilledDates(dates);
@@ -74,9 +74,10 @@ export default function Home() {
   const graduated = streak >= 7;
 
   async function finishRecording() {
-    const { transcript, seconds } = stop();
-    if (!transcript) return;
-    await saveEntry(today, transcript, seconds);
+    // The circle is only tappable here once 30s have elapsed, so there's
+    // nothing further to validate — just record that today happened.
+    const { seconds } = stop();
+    await saveEntry(today, seconds);
     const streakCount = await getStreak();
     setStreak(streakCount);
     setFilledDates((prev) => new Set(prev).add(today));

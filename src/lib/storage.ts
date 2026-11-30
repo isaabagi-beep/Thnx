@@ -3,7 +3,6 @@ import { addDays, dateKey } from './date';
 
 export interface GratitudeEntry {
   date: string;
-  transcript: string;
   durationSec: number;
   updatedAt: number;
 }
@@ -50,14 +49,9 @@ export async function getEntry(date: string): Promise<GratitudeEntry | undefined
   return map[date];
 }
 
-export async function saveEntry(date: string, transcript: string, durationSec: number): Promise<void> {
+export async function saveEntry(date: string, durationSec: number): Promise<void> {
   const map = await getEntriesMap();
-  const cleaned = transcript.trim();
-  if (!cleaned) {
-    delete map[date];
-  } else {
-    map[date] = { date, transcript: cleaned, durationSec, updatedAt: Date.now() };
-  }
+  map[date] = { date, durationSec, updatedAt: Date.now() };
   await AsyncStorage.setItem(KEYS.ENTRIES, JSON.stringify(map));
 }
 
@@ -72,8 +66,7 @@ export async function getFilledDates(): Promise<Set<string>> {
 }
 
 export async function isTodayComplete(): Promise<boolean> {
-  const entry = await getEntry(dateKey());
-  return Boolean(entry && entry.transcript);
+  return Boolean(await getEntry(dateKey()));
 }
 
 export async function getStreak(): Promise<number> {
