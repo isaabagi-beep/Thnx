@@ -150,7 +150,7 @@ export default function Home() {
               onStart={start}
               onStop={finishRecording}
             />
-            {!isRecording && !graduated && (
+            {!graduated && (
               <View style={{ marginTop: spacing.xxxl }}>
                 <HintButton />
               </View>
