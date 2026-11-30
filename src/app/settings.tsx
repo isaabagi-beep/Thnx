@@ -7,7 +7,7 @@ import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { formatTime } from '@/lib/date';
 import { armTodaysReminders, requestNotificationPermission } from '@/lib/notifications';
-import { AppSettings, getSettings, isTodayComplete, updateSettings } from '@/lib/storage';
+import { AppSettings, clearAllEntries, getSettings, isTodayComplete, updateSettings } from '@/lib/storage';
 import { spacing, useTheme } from '@/theme';
 
 export default function Settings() {
@@ -65,15 +65,26 @@ export default function Settings() {
         </Text>
 
         {__DEV__ && (
-          <Button
-            title="Reset onboarding (dev)"
-            variant="plain"
-            style={{ marginTop: spacing.xxl }}
-            onPress={async () => {
-              await updateSettings({ onboarded: false });
-              router.replace('/onboarding');
-            }}
-          />
+          <>
+            <Button
+              title="Reset onboarding (dev)"
+              variant="plain"
+              style={{ marginTop: spacing.xxl }}
+              onPress={async () => {
+                await updateSettings({ onboarded: false });
+                router.replace('/onboarding');
+              }}
+            />
+            <Button
+              title="Clear all entries (dev)"
+              variant="plain"
+              style={{ marginTop: spacing.md }}
+              onPress={async () => {
+                await clearAllEntries();
+                router.replace('/');
+              }}
+            />
+          </>
         )}
       </View>
     </SafeAreaView>

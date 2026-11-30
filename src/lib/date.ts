@@ -38,12 +38,14 @@ export function formatTime(hour: number, minute: number): string {
 }
 
 export function formatDuration(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
+  const safe = Number.isFinite(totalSeconds) ? totalSeconds : 0;
+  const minutes = Math.floor(safe / 60);
+  const seconds = safe % 60;
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
 export function formatTotalDuration(totalSeconds: number): string {
+  if (!Number.isFinite(totalSeconds)) totalSeconds = 0;
   if (totalSeconds < 60) return `${totalSeconds}s`;
   const totalMinutes = Math.floor(totalSeconds / 60);
   if (totalMinutes < 60) return `${totalMinutes}m`;

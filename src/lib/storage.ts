@@ -71,7 +71,11 @@ export async function isTodayComplete(): Promise<boolean> {
 
 export async function getTotalSecondsSpoken(): Promise<number> {
   const map = await getEntriesMap();
-  return Object.values(map).reduce((sum, e) => sum + e.durationSec, 0);
+  return Object.values(map).reduce((sum, e) => sum + (Number.isFinite(e.durationSec) ? e.durationSec : 0), 0);
+}
+
+export async function clearAllEntries(): Promise<void> {
+  await AsyncStorage.removeItem(KEYS.ENTRIES);
 }
 
 export async function getStreak(): Promise<number> {
