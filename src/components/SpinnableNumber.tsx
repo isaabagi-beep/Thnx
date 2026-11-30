@@ -21,7 +21,9 @@ export function SpinnableNumber({
   const valueRef = useRef(value);
   const startValueRef = useRef(value);
   const lastStep = useRef(0);
+  const onChangeRef = useRef(onChange);
   valueRef.current = value;
+  onChangeRef.current = onChange;
 
   const panResponder = useRef(
     PanResponder.create({
@@ -44,7 +46,7 @@ export function SpinnableNumber({
         const range = max - min + 1;
         let next = (startValueRef.current - min + steps) % range;
         if (next < 0) next += range;
-        onChange(min + next);
+        onChangeRef.current(min + next);
       },
     })
   ).current;
